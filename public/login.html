@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" type="text/css" href="stylos.css">
+  <title>Login - Tienda de Productos</title>
+</head>
+<body>
+  <div class="card">
+    <h2>Iniciar sesión</h2>
+    <form id="loginForm">
+      <label for="email">Correo electrónico</label>
+      <input type="email" id="email" required />
+
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" required />
+
+      <button type="submit">Entrar</button>
+    </form>
+    <pre id="resultado">Esperando inicio de sesión...</pre>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const resultado = document.getElementById('resultado');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+
+        if (res.ok && data.token) {
+          localStorage.setItem('token', data.token);
+          resultado.textContent = 'Login exitoso. Token guardado en localStorage.';
+        } else {
+          resultado.textContent = data.mensaje || 'Error al iniciar sesión';
+        }
+      } catch (err) {
+        resultado.textContent = 'Error de conexión con el servidor';
+      }
+    });
+  </script>
+</body>
+</html>
